@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#120d22">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="RD Admin">
+<title>Admin – poruke</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<!-- Učitavanje -->
+<div class="screen center" id="s-load"><div class="spinner"></div></div>
+
+<!-- Prijava / prvo pokretanje / zaboravljena lozinka -->
+<div class="screen center" id="s-auth" hidden>
+  <div class="auth">
+    <img src="icons/icon-192.png" alt="" class="auth-logo">
+
+    <!-- prijava i prvo postavljanje -->
+    <form id="f-login" class="panel" autocomplete="on">
+      <h1 id="auth-title">Prijava</h1>
+      <p class="muted" id="auth-sub">Admin panel za poruke sa sajta.</p>
+      <input type="text" name="username" value="admin" autocomplete="username" hidden>
+      <label for="a-pass">Lozinka</label>
+      <div class="pass"><input id="a-pass" type="password" autocomplete="current-password" required><button type="button" class="eye" aria-label="Prikaži lozinku"></button></div>
+      <div id="a-rep-wrap" hidden>
+        <label for="a-rep">Ponovite lozinku</label>
+        <div class="pass"><input id="a-rep" type="password" autocomplete="new-password"><button type="button" class="eye" aria-label="Prikaži lozinku"></button></div>
+      </div>
+      <label class="check"><input type="checkbox" id="a-stay" checked> Ostani prijavljen</label>
+      <p class="err" role="alert"></p>
+      <button class="btn primary block" id="a-btn" type="submit">Prijavi se</button>
+      <button type="button" class="link" id="go-forgot">Zaboravili ste lozinku?</button>
+    </form>
+
+    <!-- zaboravljena: izbor -->
+    <div id="p-forgot" class="panel" hidden>
+      <h1>Zaboravljena lozinka</h1>
+      <p class="muted">Pošaljite link za novu lozinku na <b id="f-mail"></b>, ili upotrebite kod za oporavak koji ste dobili pri postavljanju.</p>
+      <p class="err" role="alert"></p>
+      <p class="okmsg" role="status"></p>
+      <button class="btn primary block" id="b-sendlink">Pošalji link na email</button>
+      <button class="btn block" id="go-code">Imam kod za oporavak</button>
+      <button type="button" class="link back">← Nazad na prijavu</button>
+    </div>
+
+    <!-- kod za oporavak -->
+    <form id="f-code" class="panel" hidden>
+      <h1>Kod za oporavak</h1>
+      <p class="muted">Unesite kod (npr. K7QM-2XRP-9WDF-HT4N) i izaberite novu lozinku.</p>
+      <label for="c-kod">Kod za oporavak</label>
+      <input id="c-kod" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" required>
+      <label for="c-nova">Nova lozinka</label>
+      <div class="pass"><input id="c-nova" type="password" autocomplete="new-password" required><button type="button" class="eye" aria-label="Prikaži lozinku"></button></div>
+      <label for="c-rep">Ponovite novu lozinku</label>
+      <input id="c-rep" type="password" autocomplete="new-password" required>
+      <label class="check"><input type="checkbox" id="c-stay" checked> Ostani prijavljen</label>
+      <p class="err" role="alert"></p>
+      <button class="btn primary block" type="submit">Sačuvaj novu lozinku</button>
+      <button type="button" class="link back">← Nazad na prijavu</button>
+    </form>
+
+    <!-- nova lozinka preko linka iz mejla -->
+    <form id="f-reset" class="panel" hidden>
+      <h1>Nova lozinka</h1>
+      <p class="muted">Izaberite novu lozinku od bar 10 znakova.</p>
+      <label for="r-nova">Nova lozinka</label>
+      <div class="pass"><input id="r-nova" type="password" autocomplete="new-password" required><button type="button" class="eye" aria-label="Prikaži lozinku"></button></div>
+      <label for="r-rep">Ponovite novu lozinku</label>
+      <input id="r-rep" type="password" autocomplete="new-password" required>
+      <label class="check"><input type="checkbox" id="r-stay" checked> Ostani prijavljen</label>
+      <p class="err" role="alert"></p>
+      <button class="btn primary block" type="submit">Sačuvaj i uđi</button>
+      <button type="button" class="link back">← Nazad na prijavu</button>
+    </form>
+  </div>
+</div>
+
+<!-- Glavni ekran -->
+<div class="screen" id="s-app" hidden>
+  <header class="top">
+    <div class="top-row">
+      <div>
+        <h1>Poruke</h1>
+        <p class="sub" id="sum">–</p>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" id="b-refresh" aria-label="Osveži"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.6-6.4M21 4v5h-5"/></svg></button>
+        <button class="icon-btn" id="b-menu" aria-label="Meni"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg></button>
+        <div class="dropdown" id="menu" hidden>
+          <button data-m="sve">Označi sve kao pročitano</button>
+          <button data-m="lozinka">Promeni lozinku</button>
+          <button data-m="kod">Novi kod za oporavak</button>
+          <button data-m="odjava" class="danger">Odjavi se</button>
+        </div>
+      </div>
+    </div>
+    <div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="Pretraži ime, firmu, email, tekst…"></div>
+    <div class="tabs">
+      <button class="on" data-f="sve">Sve <span id="c-all"></span></button>
+      <button data-f="nove">Nepročitane <span id="c-new"></span></button>
+    </div>
+  </header>
+  <div class="offline" id="offline" hidden>Nema internet veze – prikazane su poslednje učitane poruke.</div>
+  <main id="list" class="list"></main>
+</div>
+
+<!-- Detalj poruke -->
+<div class="sheet" id="sheet" hidden>
+  <div class="sheet-bg" data-close></div>
+  <article class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="d-name">
+    <div class="sheet-head">
+      <button class="icon-btn dark" data-close aria-label="Nazad"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <span class="muted" id="d-date"></span>
+    </div>
+    <div class="avatar big" id="d-av"></div>
+    <h2 id="d-name"></h2>
+    <p class="muted" id="d-firma"></p>
+    <div class="meta">
+      <a id="d-email"></a>
+      <a id="d-tel"></a>
+    </div>
+    <div class="msg" id="d-msg"></div>
+    <div class="actions">
+      <a class="btn primary" id="d-reply"><svg viewBox="0 0 24 24"><path d="M3 6h18v12H3z"/><path d="m3 7 9 6 9-6"/></svg>Odgovori</a>
+      <a class="btn" id="d-call"><svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>Pozovi</a>
+      <button class="btn" id="d-copy"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>Kopiraj email</button>
+      <button class="btn" id="d-unread"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/></svg>Nepročitano</button>
+      <button class="btn danger" id="d-del"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Obriši</button>
+    </div>
+  </article>
+</div>
+
+<!-- Dijalog (potvrda / promena lozinke) -->
+<div class="modal" id="modal" hidden>
+  <div class="modal-card">
+    <h3 id="m-title"></h3>
+    <div id="m-body"></div>
+    <p class="err" id="m-err"></p>
+    <div class="modal-actions">
+      <button class="btn" id="m-cancel">Otkaži</button>
+      <button class="btn primary" id="m-ok">U redu</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="app.js"></script>
+</body>
+</html>

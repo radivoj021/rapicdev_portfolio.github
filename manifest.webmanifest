@@ -1,0 +1,17 @@
+{
+  "name": "Radivoj Apić – Web Developer",
+  "short_name": "Radivoj Apić",
+  "description": "Portfolio – junior web developer iz Novog Sada.",
+  "lang": "sr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#120d22",
+  "theme_color": "#120d22",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
